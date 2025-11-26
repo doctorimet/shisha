@@ -1,0 +1,8 @@
+namespace VirusSimulator
+{
+    [default_interface]
+    runtimeclass EventsEditor : Microsoft.UI.Xaml.Window
+    {
+        EventsEditor();
+    }
+}
