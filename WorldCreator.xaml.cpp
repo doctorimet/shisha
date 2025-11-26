@@ -147,7 +147,7 @@ namespace winrt::VirusSimulator::implementation
                 }
                 else
                 {
-                    try { this->Close(); }
+                    try { this->Close(); }//éîó
                     catch (...)
                     {
                         OutputDebugStringW(L"WorldCreator::Close() (no dispatcher) threw\n");
