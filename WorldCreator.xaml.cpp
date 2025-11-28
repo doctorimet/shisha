@@ -24,7 +24,7 @@ namespace winrt::VirusSimulator::implementation
     {
         m_worldParams.width = 1000.0f;
         m_worldParams.height = 800.0f;
-        m_worldParams.population = 50000;
+        m_worldParams.population = 1000;  // хглемемн: АШКН 50000
         m_worldParams.numCities = 5;
         m_worldParams.avgTemperature = 15.0f;
         m_worldParams.humidity = 60.0f;
@@ -61,7 +61,7 @@ namespace winrt::VirusSimulator::implementation
         std::mt19937 gen(rd());
         std::uniform_real_distribution<float> widthDist(500.0f, 5000.0f);
         std::uniform_real_distribution<float> heightDist(400.0f, 4000.0f);
-        std::uniform_int_distribution<int> popDist(10000, 100000);
+        std::uniform_int_distribution<int> popDist(500, 5000);  // хглемемн: АШКН 10000, 100000
         std::uniform_int_distribution<int> citiesDist(3, 15);
         std::uniform_real_distribution<float> tempDist(-20.0f, 35.0f);
         std::uniform_real_distribution<float> humidDist(30.0f, 90.0f);

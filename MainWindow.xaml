@@ -82,20 +82,20 @@
 
             <!-- Кнопки меню -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
-                <Button x:Name="SettingsButton" Width="48" Height="48" Background="Transparent" BorderThickness="0">
+                <Button x:Name="SettingsButton" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="SettingsButton_Click">
                     <FontIcon Glyph="&#xE713;" FontSize="20"/>
                 </Button>
                 <Button x:Name="MenuButton" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="MenuButton_Click">
                     <FontIcon Glyph="&#xE700;" FontSize="20"/>
                     <Button.Flyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="Сохранить симуляцию" Icon="Save"/>
-                            <MenuFlyoutItem Text="Загрузить симуляцию" Icon="OpenFile"/>
+                            <MenuFlyoutItem x:Name="SaveMenuItem" Text="Сохранить симуляцию" Click="SaveSimulation_Click"/>
+                            <MenuFlyoutItem x:Name="LoadMenuItem" Text="Загрузить симуляцию" Click="LoadSimulation_Click"/>
                             <MenuFlyoutSeparator/>
-                            <MenuFlyoutItem Text="Новая симуляция" Icon="Add"/>
-                            <MenuFlyoutItem Text="Экспорт данных" Icon="Share"/>
+                            <MenuFlyoutItem x:Name="NewMenuItem" Text="Новая симуляция" Click="NewSimulation_Click"/>
+                            <MenuFlyoutItem x:Name="ExportMenuItem" Text="Экспорт данных" Click="ExportData_Click"/>
                             <MenuFlyoutSeparator/>
-                            <MenuFlyoutItem Text="Выход в главное меню" Icon="Home"/>
+                            <MenuFlyoutItem x:Name="ExitToMenuItem" Text="Выход в главное меню" Click="ExitToMainMenu_Click"/>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
@@ -314,30 +314,30 @@
                             <ScrollViewer>
                                 <StackPanel Padding="16" Spacing="12">
                                     <TextBlock Text="Режим отображения" FontWeight="Bold" FontSize="14"/>
-                                    <RadioButton Content="Карта с точками" IsChecked="True" GroupName="DisplayMode"/>
-                                    <RadioButton Content="Тепловая карта заражений" GroupName="DisplayMode"/>
-                                    <RadioButton Content="Карта плотности населения" GroupName="DisplayMode"/>
-                                    <RadioButton Content="Карта движения людей" GroupName="DisplayMode"/>
+                                    <RadioButton x:Name="DisplayModePoints" Content="Карта с точками" IsChecked="True" GroupName="DisplayMode" Checked="DisplayModeChanged"/>
+                                    <RadioButton x:Name="DisplayModeHeat" Content="Тепловая карта заражений" GroupName="DisplayMode" Checked="DisplayModeChanged"/>
+                                    <RadioButton x:Name="DisplayModeDensity" Content="Карта плотности населения" GroupName="DisplayMode" Checked="DisplayModeChanged"/>
+                                    <RadioButton x:Name="DisplayModeMovement" Content="Карта движения людей" GroupName="DisplayMode" Checked="DisplayModeChanged"/>
 
                                     <TextBlock Text="Отображать классы" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
-                                    <CheckBox Content="Здоровые (-2)" IsChecked="True"/>
-                                    <CheckBox Content="Здоровые (-1)" IsChecked="True"/>
-                                    <CheckBox Content="Здоровые (0)" IsChecked="True"/>
-                                    <CheckBox Content="Медработники (+1)" IsChecked="True"/>
-                                    <CheckBox Content="Специалисты (+2)" IsChecked="True"/>
-                                    <CheckBox Content="Инфицированные" IsChecked="True"/>
-                                    <CheckBox Content="Бессимптомные" IsChecked="True"/>
-                                    <CheckBox Content="Уязвимые" IsChecked="True"/>
-                                    <CheckBox Content="Иммунные" IsChecked="True"/>
-                                    <CheckBox Content="Умершие"/>
+                                    <CheckBox x:Name="ShowHealthyMinus2" Content="Здоровые (-2)" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowHealthyMinus1" Content="Здоровые (-1)" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowHealthy0" Content="Здоровые (0)" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowMedWorkers" Content="Медработники (+1)" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowSpecialists" Content="Специалисты (+2)" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowInfected" Content="Инфицированные" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowAsymptomatic" Content="Бессимптомные" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowVulnerable" Content="Уязвимые" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowImmune" Content="Иммунные" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowDead" Content="Умершие" IsChecked="True" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
 
                                     <TextBlock Text="Дополнительно" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
-                                    <CheckBox Content="Показать связи между людьми"/>
-                                    <CheckBox Content="Анимация движения"/>
-                                    <CheckBox Content="Центры заражения"/>
-                                    <CheckBox Content="Границы зон карантина"/>
+                                    <CheckBox x:Name="ShowConnections" Content="Показать связи между людьми" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowAnimation" Content="Анимация движения" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowHotspots" Content="Центры заражения" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
+                                    <CheckBox x:Name="ShowQuarantineBorders" Content="Границы зон карантина" Checked="ClassFilterChanged" Unchecked="ClassFilterChanged"/>
 
-                                    <Button Content="Сбросить камеру" HorizontalAlignment="Stretch" Margin="0,16,0,0"/>
+                                    <Button Content="Сбросить камеру" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="ResetCamera_Click"/>
                                 </StackPanel>
                             </ScrollViewer>
                         </TabViewItem>
@@ -355,7 +355,7 @@
 
             <Grid Grid.Row="0" Margin="0,0,0,12">
                 <TextBlock Text="Динамика эпидемии" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-                <Button Content="Подробная аналитика" HorizontalAlignment="Right"/>
+                <Button Content="Подробная аналитика" HorizontalAlignment="Right" Click="DetailedAnalytics_Click"/>
             </Grid>
 
             <Canvas Grid.Row="1" x:Name="ChartCanvas" Background="#2D2D30">

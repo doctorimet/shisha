@@ -1,14 +1,18 @@
-#include "pch.h"
+п»ї#include "pch.h"
 #include "MainMenu.xaml.h"
 #if __has_include("MainMenu.g.cpp")
 #include "MainMenu.g.cpp"
 #endif
 
 #include "WorldCreator.xaml.h"
+#include "MainWindow.xaml.h"
+#include "Virus.h"
+#include <winrt/Windows.Storage.h>
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
 using namespace Microsoft::UI::Dispatching;
+using namespace winrt::Windows::Storage;
 
 namespace winrt::VirusSimulator::implementation
 {
@@ -19,7 +23,6 @@ namespace winrt::VirusSimulator::implementation
 
     void MainMenu::StartSimulation_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        // Переход к созданию мира — открываем и закрываем текущее окно через dispatcher
         try
         {
             auto worldCreator = make<WorldCreator>();
@@ -49,7 +52,7 @@ namespace winrt::VirusSimulator::implementation
                         swprintf_s(buf, L"MainMenu::Close() threw: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
                         OutputDebugStringW(buf);
                     }
-                    });
+                });
             }
             else
             {
@@ -73,19 +76,93 @@ namespace winrt::VirusSimulator::implementation
 
     void MainMenu::LoadSimulation_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        // Открыть диалог загрузки файла
-        // TODO: Реализовать загрузку сохраненной симуляции
+        try
+        {
+            auto local = ApplicationData::Current().LocalFolder();
+            std::string folder = winrt::to_string(local.Path());
+            std::string savePath = folder + "\\simulation_save.dat";
+
+            auto mainWindow = make<MainWindow>();
+            bool ok = mainWindow.as<MainWindow>()->LoadSimulationFromPath(savePath);
+
+            try
+            {
+                mainWindow.as<Window>().Activate();
+            }
+            catch (winrt::hresult_error const& e)
+            {
+                wchar_t buf[256];
+                swprintf_s(buf, L"MainWindow Activate failed: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
+                OutputDebugStringW(buf);
+            }
+
+            auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
+            if (root && root.DispatcherQueue())
+            {
+                root.DispatcherQueue().TryEnqueue([this]() {
+                    try { this->Close(); } catch (...) { OutputDebugStringW(L"MainMenu::Close() failed\n"); }
+                });
+            }
+            else
+            {
+                try { this->Close(); } catch (...) { OutputDebugStringW(L"MainMenu::Close() failed\n"); }
+            }
+
+            if (!ok) OutputDebugStringW(L"LoadSimulation_Click: save file not found or failed to load\n");
+        }
+        catch (...)
+        {
+            OutputDebugStringW(L"LoadSimulation_Click failed\n");
+        }
     }
 
     void MainMenu::Settings_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        // Открыть окно настроек
-        // TODO: Реализовать окно настроек
+        // РРЎРџР РђР’Р›Р•РќРћ: РѕС‚РєСЂС‹РІР°РµС‚ РѕРєРЅРѕ СЃРёРјСѓР»СЏС†РёРё СЃ РїСѓСЃС‚С‹РјРё РїР°СЂР°РјРµС‚СЂР°РјРё РЅР° РІРєР»Р°РґРєРµ "Р“РѕСЃСѓРґР°СЂСЃС‚РІРѕ" РґР»СЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ СЃРєРѕСЂРѕСЃС‚РµР№ Рё РЅР°СЃС‚СЂРѕРµРє
+        try
+        {
+            auto mainWindow = make<MainWindow>();
+
+            // РРЅРёС†РёР°Р»РёР·РёСЂСѓРµРј РјРёРЅРёРјР°Р»СЊРЅСѓСЋ СЃРёРјСѓР»СЏС†РёСЋ
+            WorldParameters wp;
+            wp.population = 1000;  // РґРµС„РѕР»С‚РЅРѕРµ Р·РЅР°С‡РµРЅРёРµ
+            Virus v = Virus::createCOVID19();
+            mainWindow.as<MainWindow>()->InitializeSimulation(wp, v);
+
+            try
+            {
+                mainWindow.as<Window>().Activate();
+            }
+            catch (winrt::hresult_error const& e)
+            {
+                wchar_t buf[256];
+                swprintf_s(buf, L"MainWindow Activate failed: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
+                OutputDebugStringW(buf);
+            }
+
+            // РћС‚РєСЂРѕРµРј РІРєР»Р°РґРєСѓ "Р“РѕСЃСѓРґР°СЂСЃС‚РІРѕ" (РёРЅРґРµРєСЃ 1) РІРјРµСЃС‚Рѕ "Р’РёСЂСѓСЃ"
+            mainWindow.as<MainWindow>()->SelectSettingsTab(1);
+
+            auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
+            if (root && root.DispatcherQueue())
+            {
+                root.DispatcherQueue().TryEnqueue([this]() {
+                    try { this->Close(); } catch (...) { OutputDebugStringW(L"MainMenu::Close() failed\n"); }
+                });
+            }
+            else
+            {
+                try { this->Close(); } catch (...) { OutputDebugStringW(L"MainMenu::Close() failed\n"); }
+            }
+        }
+        catch (...)
+        {
+            OutputDebugStringW(L"Settings_Click failed\n");
+        }
     }
 
     void MainMenu::Exit_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        // Закрыть приложение
         this->Close();
     }
 }
