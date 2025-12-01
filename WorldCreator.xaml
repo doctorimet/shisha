@@ -7,51 +7,10 @@
     <Grid Background="#FAFAFA">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="450"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левая часть - предпросмотр карты -->
-        <Grid Grid.Column="0" Padding="24">
-            <StackPanel Spacing="16">
-                <TextBlock Text="Предпросмотр мира" FontSize="24" FontWeight="Bold"/>
-
-                <Border BorderBrush="#E0E0E0" 
-                            BorderThickness="2" 
-                            CornerRadius="8" 
-                            Background="White"
-                            Height="600">
-                    <Canvas x:Name="WorldPreviewCanvas" Background="#E3F2FD"/>
-                </Border>
-
-                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                    <Button Content="🎲 Случайно" 
-                                Width="160" 
-                                Height="50" 
-                                FontSize="16"
-                                Click="RandomWorld_Click"/>
-                    <Button Content="📋 Выбрать шаблон" 
-                                Width="160" 
-                                Height="50" 
-                                FontSize="16"
-                                Click="SelectTemplate_Click">
-                        <Button.Flyout>
-                            <MenuFlyout>
-                                <MenuFlyoutItem Text="🌍 Земля (реалистичная)" Click="Template_Earth_Click"/>
-                                <MenuFlyoutItem Text="🌏 Азия+" Click="Template_Asia_Click"/>
-                                <MenuFlyoutItem Text="🌎 Америка+" Click="Template_Americas_Click"/>
-                            </MenuFlyout>
-                        </Button.Flyout>
-                    </Button>
-                    <Button Content="💾 Сохранить шаблон" 
-                                Width="160" 
-                                Height="50" 
-                                FontSize="16"/>
-                </StackPanel>
-            </StackPanel>
-        </Grid>
-
-        <!-- Правая часть - параметры -->
-        <Grid Grid.Column="1" Background="White" Padding="24">
+        <!-- Параметры -->
+        <Grid Background="White" Padding="24">
             <ScrollViewer>
                 <StackPanel Spacing="16">
                     <TextBlock Text="Параметры мира" FontSize="24" FontWeight="Bold"/>
@@ -75,7 +34,7 @@
                             <TextBlock Text="👥 Население" FontWeight="Bold" FontSize="16"/>
 
                             <TextBlock Text="Общая численность" FontSize="13"/>
-                            <NumberBox x:Name="PopulationBox" Value="50000" Minimum="1000" Maximum="100000" SpinButtonPlacementMode="Inline" LargeChange="10000"/>
+                            <NumberBox x:Name="PopulationBox" Value="1000" Minimum="1000" Maximum="100000" SpinButtonPlacementMode="Inline" LargeChange="10000"/>
 
                             <TextBlock Text="Количество городов" FontSize="13"/>
                             <NumberBox x:Name="CitiesBox" Value="5" Minimum="1" Maximum="50" SpinButtonPlacementMode="Inline"/>

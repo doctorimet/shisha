@@ -10,7 +10,7 @@
 struct WorldParameters {
     float width = 1000.0f;
     float height = 800.0f;
-    int population = 50000;
+    int population = 1000; // changed default from 50000 to 1000
     int numCities = 5;
 
     // Климат

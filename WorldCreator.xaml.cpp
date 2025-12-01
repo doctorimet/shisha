@@ -52,7 +52,8 @@ namespace winrt::VirusSimulator::implementation
         m_worldParams.extremeWeather = false;
         m_worldParams.startDate = std::time(nullptr);
 
-        UpdatePreview();
+        // Update UI controls with initial parameters
+        UpdateUIFromParams();
     }
 
     void WorldCreator::RandomWorld_Click(IInspectable const&, RoutedEventArgs const&)
@@ -77,7 +78,6 @@ namespace winrt::VirusSimulator::implementation
         m_worldParams.waterPercentage = 100.0f - m_worldParams.landPercentage;
 
         UpdateUIFromParams();
-        UpdatePreview();
     }
 
     void WorldCreator::SelectTemplate_Click(IInspectable const&, RoutedEventArgs const&)
@@ -147,7 +147,7 @@ namespace winrt::VirusSimulator::implementation
                 }
                 else
                 {
-                    try { this->Close(); }//йоу
+                    try { this->Close(); }
                     catch (...)
                     {
                         OutputDebugStringW(L"WorldCreator::Close() (no dispatcher) threw\n");
@@ -230,7 +230,6 @@ namespace winrt::VirusSimulator::implementation
         m_worldParams.numIslands = 15;
 
         UpdateUIFromParams();
-        UpdatePreview();
     }
 
     void WorldCreator::LoadAsiaTemplate()
@@ -245,7 +244,6 @@ namespace winrt::VirusSimulator::implementation
         m_worldParams.waterPercentage = 15.0f;
 
         UpdateUIFromParams();
-        UpdatePreview();
     }
 
     void WorldCreator::LoadAmericasTemplate()
@@ -260,7 +258,6 @@ namespace winrt::VirusSimulator::implementation
         m_worldParams.waterPercentage = 60.0f;
 
         UpdateUIFromParams();
-        UpdatePreview();
     }
 
     void WorldCreator::CollectParamsFromUI()
@@ -304,40 +301,6 @@ namespace winrt::VirusSimulator::implementation
         IslandsBox().Value(m_worldParams.numIslands);
     }
 
-    void WorldCreator::UpdatePreview()
-    {
-        auto canvas = WorldPreviewCanvas();
-        canvas.Children().Clear();
-
-        // правильное создание Rectangle
-        Microsoft::UI::Xaml::Shapes::Rectangle waterRect;
-        waterRect.Width(canvas.ActualWidth());
-        waterRect.Height(canvas.ActualHeight());
-        waterRect.Fill(SolidColorBrush(Microsoft::UI::Colors::LightBlue()));
-        canvas.Children().Append(waterRect);
-
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_real_distribution<float> xDist(0, static_cast<float>(canvas.ActualWidth()));
-        std::uniform_real_distribution<float> yDist(0, static_cast<float>(canvas.ActualHeight()));
-        std::uniform_real_distribution<float> sizeDist(50, 150);
-
-        int numLandmasses = static_cast<int>(m_worldParams.landPercentage / 10);
-        for (int i = 0; i < numLandmasses; i++)
-        {
-            Microsoft::UI::Xaml::Shapes::Ellipse landEllipse;
-            float size = sizeDist(gen);
-            landEllipse.Width(size);
-            landEllipse.Height(size * 0.8f);
-            landEllipse.Fill(SolidColorBrush(Microsoft::UI::Colors::Green()));
-
-            Canvas::SetLeft(landEllipse, xDist(gen));
-            Canvas::SetTop(landEllipse, yDist(gen));
-
-            canvas.Children().Append(landEllipse);
-        }
-    }
-
     WorldParameters WorldCreator::GetWorldParameters()
     {
         return m_worldParams;
@@ -347,6 +310,5 @@ namespace winrt::VirusSimulator::implementation
     {
         m_worldParams = params;
         UpdateUIFromParams();
-        UpdatePreview();
     }
 }

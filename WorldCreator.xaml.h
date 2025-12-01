@@ -25,7 +25,6 @@ namespace winrt::VirusSimulator::implementation
         void InitializeDefaultValues();
         void CollectParamsFromUI();
         void UpdateUIFromParams();
-        void UpdatePreview();
 
         void LoadEarthTemplate();
         void LoadAsiaTemplate();
