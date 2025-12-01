@@ -1,0 +1,472 @@
+﻿<Window
+    x:Class="VirusSimulator.EventsEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Редактор вероятностей событий" >
+
+
+    <Grid Background="#FAFAFA">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <StackPanel Grid.Row="0" Padding="24" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <TextBlock Text="Редактор вероятностей событий" FontSize="24" FontWeight="Bold"/>
+            <TextBlock Text="Настройте шансы различных событий, которые могут произойти во время симуляции" 
+                       FontSize="13" 
+                       Foreground="#666666" 
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Список событий -->
+        <ScrollViewer Grid.Row="1" Padding="24">
+            <StackPanel Spacing="8">
+                <!-- Политические события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🏛️ Политические события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Введение карантина по инициативе властей" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="25" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline" PlaceholderText="%"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Закрытие границ" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="30" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Протесты против ограничений" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="15" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Дополнительное финансирование здравоохранения" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="40" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Политический кризис" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="5" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Медицинские события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🏥 Медицинские события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Прорыв в разработке вакцины" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="20" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Открытие эффективного лечения" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="15" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Переполнение больниц" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="35" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Нехватка медперсонала" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="30" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Дефицит медикаментов" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="25" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Международная гуманитарная помощь" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="18" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Социальные события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="👥 Социальные события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Массовое мероприятие (концерт, спорт)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="12" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Религиозное собрание" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="20" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Рост соблюдения мер безопасности населением" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="35" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Усталость от ограничений (снижение соблюдения)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="45" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Волна дезинформации в СМИ" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="28" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Паника и массовые закупки" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="22" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Экономические события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="💼 Экономические события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Экономический спад" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="40" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Рост безработицы" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="50" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Нарушение цепочек поставок" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="35" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Государственная финансовая поддержка бизнеса" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="32" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Дефицит продуктов питания" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="18" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Научные события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🔬 Научные события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Обнаружение нового штамма" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="25" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Разработка экспресс-теста" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="30" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Понимание механизма передачи вируса" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="35" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Идентификация группы риска" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="40" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Начало клинических испытаний вакцины" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="22" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Природные события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🌍 Природные события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Аномальная жара (благоприятна для вируса)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="15" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Холодная зима (замедление распространения)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="20" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Наводнение (миграция населения)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="8" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Землетрясение (разрушение инфраструктуры)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="5" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Смена сезона (изменение условий)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="100" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Международные события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🌐 Международные события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Прибытие зараженных из другой страны" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="35" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Международное сотрудничество в исследованиях" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="45" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Глобальное объявление пандемии" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="28" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Поставка вакцин из-за рубежа" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="25" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Торговые ограничения" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="30" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Случайные события -->
+                <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8" Padding="16" Background="White">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="🎲 Случайные события" FontWeight="Bold" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Суперраспространитель (1 человек заражает многих)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="10" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Вспышка в доме престарелых" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="18" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Заражение в больнице (нозокомиальная инфекция)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="22" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Массовое заражение на производстве" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="15" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Ошибка в лаборатории (утечка образцов)" VerticalAlignment="Center"/>
+                            <NumberBox Grid.Column="1" Value="2" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Кнопки -->
+        <Grid Grid.Row="2" Padding="24" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="Сбросить по умолчанию" Width="180" Height="44"/>
+                <Button Content="Отмена" Width="120" Height="44" Click="Cancel_Click"/>
+                <Button Content="Применить" Width="120" Height="44" Background="#4CAF50" Foreground="White" Click="Apply_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

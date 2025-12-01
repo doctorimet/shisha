@@ -1,0 +1,369 @@
+<Window
+    x:Class="VirusSimulator.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Симулятор вируса" >
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="250"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель управления -->
+        <Grid Grid.Row="0" Background="#F5F5F5" Padding="12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Кнопки управления временем -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                <Button x:Name="PlayPauseButton" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="PlayPauseButton_Click">
+                    <FontIcon Glyph="&#xE768;" FontSize="20"/>
+                </Button>
+                <Button x:Name="Speed1Button" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="SpeedButton_Click" Tag="1">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <FontIcon Glyph="&#xE76C;" FontSize="16"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="Speed2Button" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="SpeedButton_Click" Tag="2">
+                    <StackPanel Orientation="Horizontal" Spacing="1">
+                        <FontIcon Glyph="&#xE76C;" FontSize="14"/>
+                        <FontIcon Glyph="&#xE76C;" FontSize="14"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="Speed3Button" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="SpeedButton_Click" Tag="3">
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+                        <FontIcon Glyph="&#xE76C;" FontSize="12"/>
+                        <FontIcon Glyph="&#xE76C;" FontSize="12"/>
+                        <FontIcon Glyph="&#xE76C;" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Центральная статистика -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE787;" FontSize="16"/>
+                    <TextBlock Text="Дата:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DateText" Text="1 января 2025" FontWeight="Bold"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="14" Height="14" Fill="#4CAF50"/>
+                    <TextBlock Text="Здоровые:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="HealthyText" Text="0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="14" Height="14" Fill="#FF5722"/>
+                    <TextBlock Text="Инфицированные:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="InfectedText" Text="0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="14" Height="14" Fill="#2196F3"/>
+                    <TextBlock Text="Иммунные:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="ImmuneText" Text="0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="14" Height="14" Fill="#9E9E9E"/>
+                    <TextBlock Text="Умершие:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DeadText" Text="0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="R₀:" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="R0Text" Text="0.0" FontWeight="Bold" Foreground="#FF9800"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Кнопки меню -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                <Button x:Name="SettingsButton" Width="48" Height="48" Background="Transparent" BorderThickness="0">
+                    <FontIcon Glyph="&#xE713;" FontSize="20"/>
+                </Button>
+                <Button x:Name="MenuButton" Width="48" Height="48" Background="Transparent" BorderThickness="0" Click="MenuButton_Click">
+                    <FontIcon Glyph="&#xE700;" FontSize="20"/>
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Сохранить симуляцию" Icon="Save"/>
+                            <MenuFlyoutItem Text="Загрузить симуляцию" Icon="OpenFile"/>
+                            <MenuFlyoutSeparator/>
+                            <MenuFlyoutItem Text="Новая симуляция" Icon="Add"/>
+                            <MenuFlyoutItem Text="Экспорт данных" Icon="Share"/>
+                            <MenuFlyoutSeparator/>
+                            <MenuFlyoutItem Text="Выход в главное меню" Icon="Home"/>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Основная область -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="400"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Область карты -->
+            <Grid Grid.Column="0" Background="#1E1E1E">
+                <Canvas x:Name="MapCanvas" Background="#2D2D30"/>
+
+                <!-- Активные меры (полупрозрачная панель) -->
+                <Border VerticalAlignment="Top" HorizontalAlignment="Left" 
+                        Background="#CC000000" 
+                        CornerRadius="8" 
+                        Padding="16" 
+                        Margin="16">
+                    <StackPanel Spacing="8" MaxWidth="280">
+                        <TextBlock Text="Активные меры" FontWeight="Bold" Foreground="White" FontSize="14"/>
+                        <ScrollViewer MaxHeight="200">
+                            <ItemsRepeater x:Name="ActiveMeasuresRepeater">
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4">
+                                            <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="#4CAF50"/>
+                                            <TextBlock Text="{Binding}" Foreground="White" FontSize="12"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Правая панель настроек -->
+            <Grid Grid.Column="1" Background="#F7F7F7">
+                <TabView x:Name="SettingsTabView">
+                    <TabView.TabItems>
+                        <!-- Вкладка Вирус -->
+                        <TabViewItem Header="Вирус">
+                            <ScrollViewer>
+                                <StackPanel Padding="16" Spacing="12">
+                                    <TextBlock Text="Генетические параметры" FontWeight="Bold" FontSize="16"/>
+
+                                    <TextBlock Text="Базовый индекс репродукции (R₀)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="R0Box" Value="2.5" Minimum="0.1" Maximum="20" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Коэффициент передачи (β)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="BetaBox" Value="0.03" Minimum="0" Maximum="1" SpinButtonPlacementMode="Inline" SmallChange="0.01"/>
+
+                                    <TextBlock Text="Уровень смертности (%)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="MortalityBox" Value="1.0" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Инкубационный период (дни)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="IncubationBox" Value="5" Minimum="1" Maximum="30" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Период заразности (дни)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="InfectiousBox" Value="10" Minimum="1" Maximum="60" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Вероятность бессимптомного течения (%)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="AsymptomaticBox" Value="30" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Шанс госпитализации (%)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="HospitalizationBox" Value="15" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Период выздоровления (дни)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="RecoveryBox" Value="14" Minimum="1" Maximum="90" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Иммунитет после выздоровления (дни)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="ImmunityBox" Value="180" Minimum="0" Maximum="3650" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Устойчивость к температуре" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                                    <TextBlock Text="Оптимальная температура (°C)" FontSize="12"/>
+                                    <NumberBox x:Name="OptimalTempBox" Value="20" Minimum="-30" Maximum="50" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Устойчивость к влажности (%)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="HumidityBox" Value="50" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Выживаемость на поверхностях (часы)" FontSize="12" Margin="0,8,0,0"/>
+                                    <NumberBox x:Name="SurfaceBox" Value="72" Minimum="0" Maximum="720" SpinButtonPlacementMode="Inline"/>
+
+                                    <CheckBox x:Name="MutationCheck" Content="Включить случайные мутации" 
+          IsChecked="True" Margin="0,12,0,0"
+          Checked="MutationCheck_Changed"
+          Unchecked="MutationCheck_Changed"/>
+                                    <TextBlock Text="Частота мутаций (дни)" FontSize="12" Margin="16,4,0,0"/>
+                                    <NumberBox x:Name="MutationRateBox" Value="30" Minimum="1" Maximum="365" 
+           SpinButtonPlacementMode="Inline"/>
+
+                                    <TextBlock Text="Способ передачи" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                                    <CheckBox Content="Воздушно-капельный" IsChecked="True"/>
+                                    <CheckBox Content="Контактный" IsChecked="True"/>
+                                    <CheckBox Content="Через поверхности"/>
+                                    <CheckBox Content="Водный"/>
+                                    <CheckBox Content="Через животных"/>
+
+                                    <Button Content="Загрузить шаблон вируса" HorizontalAlignment="Stretch" Margin="0,16,0,0"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+
+                        <!-- Вкладка Государство -->
+                        <TabViewItem Header="Государство">
+                            <ScrollViewer>
+                                <StackPanel Padding="16" Spacing="8">
+                                    <TextBlock Text="Доступные меры" FontWeight="Bold" FontSize="16"/>
+
+                                    <Button Content="🏥 Ввести карантин" HorizontalAlignment="Stretch"/>
+                                    <Button Content="😷 Масочный режим" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🚫 Закрыть границы" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🏫 Закрыть школы и университеты" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🏢 Закрыть офисы (удаленка)" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🛒 Ограничить торговлю" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🚇 Закрыть общественный транспорт" HorizontalAlignment="Stretch"/>
+                                    <Button Content="✈️ Запрет на авиаперелеты" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🎭 Закрыть развлекательные заведения" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🔬 Ускорить исследования вакцины" HorizontalAlignment="Stretch"/>
+                                    <Button Content="💉 Массовая вакцинация" HorizontalAlignment="Stretch"/>
+                                    <Button Content="📢 Информационная кампания" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🧴 Раздача дезинфектантов" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🌡️ Массовое тестирование" HorizontalAlignment="Stretch"/>
+                                    <Button Content="🏥 Увеличить койко-места" HorizontalAlignment="Stretch"/>
+
+                                    <TextBlock Text="Бюджет и ресурсы" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
+                                    <TextBlock Text="Финансирование здравоохранения" FontSize="12"/>
+                                    <Slider x:Name="HealthcareSlider" Minimum="0" Maximum="100" Value="50"/>
+                                    <TextBlock Text="{x:Bind HealthcareSlider.Value, Mode=OneWay}" HorizontalAlignment="Center"/>
+
+                                    <Button Content="⚙️ Редактировать шансы событий" HorizontalAlignment="Stretch" Margin="0,16,0,0" Click="EditEventsButton_Click"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+
+                        <!-- Вкладка Население -->
+                        <TabViewItem Header="Население">
+                            <ScrollViewer>
+                                <StackPanel Padding="16" Spacing="12">
+                                    <TextBlock Text="Общая статистика" FontWeight="Bold" FontSize="16"/>
+                                    <TextBlock Text="Общая численность:" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="TotalPopText" Text="50000" FontSize="24" Foreground="#2196F3"/>
+
+                                    <TextBlock Text="Распределение по классам" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
+
+                                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Здоровые" FontWeight="SemiBold" Foreground="#4CAF50"/>
+                                            <TextBlock x:Name="HealthyCountText" Text="49900" FontSize="18"/>
+                                            <TextBlock Text="Подклассы:" FontSize="11" Foreground="Gray"/>
+                                            <StackPanel Margin="12,0,0,0" Spacing="4">
+                                                <TextBlock Text="-2: Без защиты, плохая гигиена: 5000" FontSize="11"/>
+                                                <TextBlock Text="-1: Минимальная защита: 10000" FontSize="11"/>
+                                                <TextBlock Text="0: Средняя осторожность: 25000" FontSize="11"/>
+                                                <TextBlock Text="+1: Медработники: 8000" FontSize="11"/>
+                                                <TextBlock Text="+2: Ученые, специалисты: 1900" FontSize="11"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Инфицированные" FontWeight="SemiBold" Foreground="#FF5722"/>
+                                            <TextBlock x:Name="InfectedCountText" Text="100" FontSize="18"/>
+                                            <StackPanel Margin="12,0,0,0" Spacing="4">
+                                                <TextBlock Text="Симптоматические: 70" FontSize="11"/>
+                                                <TextBlock Text="Бессимптомные: 30" FontSize="11"/>
+                                                <TextBlock Text="Госпитализированные: 15" FontSize="11"/>
+                                                <TextBlock Text="В критическом состоянии: 5" FontSize="11"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Уязвимые" FontWeight="SemiBold" Foreground="#FF9800"/>
+                                            <TextBlock Text="0" FontSize="18"/>
+                                            <TextBlock Text="Люди с контактом с инфицированными" FontSize="11" Foreground="Gray"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Иммунные" FontWeight="SemiBold" Foreground="#2196F3"/>
+                                            <TextBlock Text="0" FontSize="18"/>
+                                            <TextBlock Text="Переболевшие с иммунитетом" FontSize="11" Foreground="Gray"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4" Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Умершие" FontWeight="SemiBold" Foreground="#9E9E9E"/>
+                                            <TextBlock Text="0" FontSize="18"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="Демография" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
+                                    <TextBlock Text="Возрастное распределение:" FontSize="11" Foreground="Gray"/>
+                                    <StackPanel Margin="12,4,0,0" Spacing="4">
+                                        <TextBlock Text="0-18 лет: 20%" FontSize="11"/>
+                                        <TextBlock Text="19-40 лет: 35%" FontSize="11"/>
+                                        <TextBlock Text="41-65 лет: 30%" FontSize="11"/>
+                                        <TextBlock Text="65+ лет: 15%" FontSize="11"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+
+                        <!-- Вкладка Карта -->
+                        <TabViewItem Header="Карта">
+                            <ScrollViewer>
+                                <StackPanel Padding="16" Spacing="12">
+                                    <TextBlock Text="Режим отображения" FontWeight="Bold" FontSize="14"/>
+                                    <RadioButton Content="Карта с точками" IsChecked="True" GroupName="DisplayMode"/>
+                                    <RadioButton Content="Тепловая карта заражений" GroupName="DisplayMode"/>
+                                    <RadioButton Content="Карта плотности населения" GroupName="DisplayMode"/>
+                                    <RadioButton Content="Карта движения людей" GroupName="DisplayMode"/>
+
+                                    <TextBlock Text="Отображать классы" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
+                                    <CheckBox Content="Здоровые (-2)" IsChecked="True"/>
+                                    <CheckBox Content="Здоровые (-1)" IsChecked="True"/>
+                                    <CheckBox Content="Здоровые (0)" IsChecked="True"/>
+                                    <CheckBox Content="Медработники (+1)" IsChecked="True"/>
+                                    <CheckBox Content="Специалисты (+2)" IsChecked="True"/>
+                                    <CheckBox Content="Инфицированные" IsChecked="True"/>
+                                    <CheckBox Content="Бессимптомные" IsChecked="True"/>
+                                    <CheckBox Content="Уязвимые" IsChecked="True"/>
+                                    <CheckBox Content="Иммунные" IsChecked="True"/>
+                                    <CheckBox Content="Умершие"/>
+
+                                    <TextBlock Text="Дополнительно" FontWeight="Bold" FontSize="14" Margin="0,16,0,0"/>
+                                    <CheckBox Content="Показать связи между людьми"/>
+                                    <CheckBox Content="Анимация движения"/>
+                                    <CheckBox Content="Центры заражения"/>
+                                    <CheckBox Content="Границы зон карантина"/>
+
+                                    <Button Content="Сбросить камеру" HorizontalAlignment="Stretch" Margin="0,16,0,0"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabViewItem>
+                    </TabView.TabItems>
+                </TabView>
+            </Grid>
+        </Grid>
+
+        <!-- Нижняя панель графиков -->
+        <Grid Grid.Row="2" Background="#F0F0F0" Padding="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <TextBlock Text="Динамика эпидемии" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+                <Button Content="Подробная аналитика" HorizontalAlignment="Right"/>
+            </Grid>
+
+            <Canvas Grid.Row="1" x:Name="ChartCanvas" Background="#2D2D30">
+                <TextBlock Text="График: Заражения • R₀ • Смертность • Выздоровления" 
+                         Canvas.Left="20" 
+                         Canvas.Top="20" 
+                         Foreground="#A0A0A0"/>
+            </Canvas>
+        </Grid>
+    </Grid>
+</Window>
