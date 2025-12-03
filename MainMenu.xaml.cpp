@@ -21,10 +21,10 @@ namespace winrt::VirusSimulator::implementation
     {
         try
         {
-            auto worldCreator = make<WorldCreator>();
+            winrt::VirusSimulator::WorldCreator worldCreator{};
             try
             {
-                worldCreator.as<Window>().Activate();
+                worldCreator.Activate();
             }
             catch (winrt::hresult_error const& e)
             {

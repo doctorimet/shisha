@@ -106,13 +106,13 @@ namespace winrt::VirusSimulator::implementation
 
         try
         {
-            auto virusCreator = make<VirusCreator>();
-            virusCreator.as<VirusCreator>()->SetWorldParameters(m_worldParams);
+            winrt::VirusSimulator::VirusCreator virusCreator{};
+            // Set parameters on the implementation of the projected object
+            winrt::get_self<implementation::VirusCreator>(virusCreator)->SetWorldParameters(m_worldParams);
 
-            // Попытка активировать новое окно — логируем ошибку, если есть
             try
             {
-                virusCreator.as<Window>().Activate();
+                virusCreator.Activate();
             }
             catch (winrt::hresult_error const& e)
             {
@@ -121,45 +121,49 @@ namespace winrt::VirusSimulator::implementation
                 OutputDebugStringW(buf);
             }
 
-            // Закрываем текущее окно асинхронно через DispatcherQueue, чтобы избежать реэнтрантности/сбоев WinUI
+            // Use weak reference to avoid calling Close() on a destroyed window
+            auto weakThis = winrt::make_weak<winrt::VirusSimulator::WorldCreator>(*this);
+
             auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
             if (root)
             {
                 auto dq = root.DispatcherQueue();
                 if (dq)
                 {
-                    dq.TryEnqueue([this]() {
+                    dq.TryEnqueue([weakThis]() {
                         try
                         {
-                            this->Close();
+                            if (auto t = weakThis.get())
+                            {
+                                try { t.Close(); }
+                                catch (winrt::hresult_error const& e) {
+                                    wchar_t buf[256];
+                                    swprintf_s(buf, L"WorldCreator::Close() failed in dispatcher: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
+                                    OutputDebugStringW(buf);
+                                }
+                                catch (...) {
+                                    OutputDebugStringW(L"WorldCreator::Close() threw unknown exception in dispatcher\n");
+                                }
+                            }
                         }
-                        catch (winrt::hresult_error const& e)
-                        {
-                            wchar_t buf[256];
-                            swprintf_s(buf, L"WorldCreator::Close() threw: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
-                            OutputDebugStringW(buf);
-                        }
-                        catch (...)
-                        {
-                            OutputDebugStringW(L"WorldCreator::Close() threw unknown exception\n");
-                        }
+                        catch (...) { OutputDebugStringW(L"WorldCreator dispatcher close lambda threw\n"); }
                     });
                 }
                 else
                 {
-                    try { this->Close(); }
-                    catch (...)
+                    if (auto t = weakThis.get())
                     {
-                        OutputDebugStringW(L"WorldCreator::Close() (no dispatcher) threw\n");
+                        try { t.Close(); }
+                        catch (...) { OutputDebugStringW(L"WorldCreator::Close() (no dispatcher) threw\n"); }
                     }
                 }
             }
             else
             {
-                try { this->Close(); }
-                catch (...)
+                if (auto t = weakThis.get())
                 {
-                    OutputDebugStringW(L"WorldCreator::Close() (no content) threw\n");
+                    try { t.Close(); }
+                    catch (...) { OutputDebugStringW(L"WorldCreator::Close() (no content) threw\n"); }
                 }
             }
         }
@@ -177,10 +181,10 @@ namespace winrt::VirusSimulator::implementation
 
     void WorldCreator::BackToMenu_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        auto mainMenu = make<MainMenu>();
+        winrt::VirusSimulator::MainMenu mainMenu{};
         try
         {
-            mainMenu.as<Window>().Activate();
+            mainMenu.Activate();
         }
         catch (winrt::hresult_error const& e)
         {
@@ -189,29 +193,29 @@ namespace winrt::VirusSimulator::implementation
             OutputDebugStringW(buf);
         }
 
+        // Use weak reference to avoid calling Close() on a destroyed window
+        auto weakThis = winrt::make_weak<winrt::VirusSimulator::WorldCreator>(*this);
+
         auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
         if (root && root.DispatcherQueue())
         {
-            root.DispatcherQueue().TryEnqueue([this]() {
-                try { this->Close(); }
-                catch (winrt::hresult_error const& e)
-                {
-                    wchar_t buf[256];
-                    swprintf_s(buf, L"WorldCreator::Close() threw: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
-                    OutputDebugStringW(buf);
+            root.DispatcherQueue().TryEnqueue([weakThis]() {
+                try {
+                    if (auto t = weakThis.get())
+                    {
+                        try { t.Close(); }
+                        catch (...) { OutputDebugStringW(L"WorldCreator::Close() threw unknown exception\n"); }
+                    }
                 }
-                catch (...)
-                {
-                    OutputDebugStringW(L"WorldCreator::Close() threw unknown exception\n");
-                }
+                catch (...) { OutputDebugStringW(L"WorldCreator dispatcher close lambda threw\n"); }
             });
         }
         else
         {
-            try { this->Close(); }
-            catch (...)
+            if (auto t = weakThis.get())
             {
-                OutputDebugStringW(L"WorldCreator::Close() (sync) threw\n");
+                try { t.Close(); }
+                catch (...) { OutputDebugStringW(L"WorldCreator::Close() (sync) threw\n"); }
             }
         }
     }

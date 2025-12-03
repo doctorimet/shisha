@@ -16,7 +16,6 @@ namespace winrt::VirusSimulator::implementation
     {
         InitializeComponent();
 
-        // Подписка на Loaded/инициализация уже у вас реализована — оставляем
         try
         {
             auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
@@ -68,25 +67,23 @@ namespace winrt::VirusSimulator::implementation
         CollectVirusFromUI();
 
         try {
-            auto mainWindow = make<MainWindow>();
-            mainWindow.as<MainWindow>()->InitializeSimulation(m_worldParams, m_virus);
+            winrt::VirusSimulator::MainWindow mainWindow{};
+            // Call implementation method on the projected object
+            winrt::get_self<implementation::MainWindow>(mainWindow)->InitializeSimulation(m_worldParams, m_virus);
             try {
-                mainWindow.as<Window>().Activate();
+                mainWindow.Activate();
             } catch (winrt::hresult_error const& e) {
                 wchar_t buf[256];
                 swprintf_s(buf, L"MainWindow Activate failed: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
                 OutputDebugStringW(buf);
             }
 
-            // Закрываем текущее окно через DispatcherQueue (как в WorldCreator)
             auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
             if (root && root.DispatcherQueue()) {
-                root.DispatcherQueue().TryEnqueue([self = this]() {
-                    try { self->Close(); }
-                    catch (winrt::hresult_error const& e) {
-                        wchar_t buf[256];
-                        swprintf_s(buf, L"VirusCreator::Close() threw: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
-                        OutputDebugStringW(buf);
+                root.DispatcherQueue().TryEnqueue([this]() {
+                    try { this->Close(); }
+                    catch (...) {
+                        OutputDebugStringW(L"VirusCreator::Close() threw unknown exception\n");
                     }
                 });
             } else {
@@ -106,10 +103,11 @@ namespace winrt::VirusSimulator::implementation
 
     void VirusCreator::BackToWorld_Click(IInspectable const&, RoutedEventArgs const&)
     {
-        auto worldCreator = make<WorldCreator>();
-        worldCreator.as<WorldCreator>()->SetWorldParameters(m_worldParams);
+        winrt::VirusSimulator::WorldCreator worldCreator{};
+        // Call implementation method on projected object
+        winrt::get_self<implementation::WorldCreator>(worldCreator)->SetWorldParameters(m_worldParams);
         try {
-            worldCreator.as<Window>().Activate();
+            worldCreator.Activate();
         } catch (winrt::hresult_error const& e) {
             wchar_t buf[256];
             swprintf_s(buf, L"WorldCreator Activate failed: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
@@ -118,13 +116,9 @@ namespace winrt::VirusSimulator::implementation
 
         auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
         if (root && root.DispatcherQueue()) {
-            root.DispatcherQueue().TryEnqueue([self = this]() {
-                try { self->Close(); }
-                catch (winrt::hresult_error const& e) {
-                    wchar_t buf[256];
-                    swprintf_s(buf, L"VirusCreator::Close() threw: 0x%08X - %ls\n", static_cast<unsigned>(e.code()), e.message().c_str());
-                    OutputDebugStringW(buf);
-                }
+            root.DispatcherQueue().TryEnqueue([this]() {
+                try { this->Close(); }
+                catch (...) { OutputDebugStringW(L"VirusCreator::Close() threw unknown exception\n"); }
             });
         } else {
             try { this->Close(); }
@@ -376,7 +370,6 @@ namespace winrt::VirusSimulator::implementation
         UpdateUIFromVirus();
     }
 
-    // Обработчик Loaded — вызывается когда визуальное дерево полностью готово
     void VirusCreator::OnLoaded(IInspectable const&, RoutedEventArgs const&)
     {
         try

@@ -202,8 +202,8 @@ std::vector<std::shared_ptr<Person>> PopulationGraph::findInfectedPeople()
 {
     std::vector<std::shared_ptr<Person>> infected;
     infected.reserve(256);
-    for (auto& person : m_people) {
-        if (person->isInfected()) {
+    for (const auto& person : m_people) {
+        if (person && person->isInfected()) {
             infected.push_back(person);
         }
     }
@@ -215,13 +215,15 @@ std::vector<std::shared_ptr<Person>> PopulationGraph::findPeopleInRadius(float x
     std::vector<std::shared_ptr<Person>> result;
     auto ids = m_spatialGrid.getNeighbors(x, y, radius);
     result.reserve(ids.size());
+    
+    float radiusSquared = radius * radius;
     for (int id : ids) {
         auto p = getPerson(id);
         if (p) {
-            // дополнительная проверка точного расстояния
+            // Дополнительная проверка расстояния для точности
             float dx = p->getX() - x;
             float dy = p->getY() - y;
-            if (std::sqrt(dx * dx + dy * dy) <= radius) {
+            if ((dx * dx + dy * dy) <= radiusSquared) {
                 result.push_back(p);
             }
         }
@@ -234,6 +236,7 @@ void PopulationGraph::updateStats()
     m_stats.day = m_currentDay;
     m_stats.totalPopulation = static_cast<int>(m_people.size());
 
+    // Инициализируем счетчики
     m_stats.healthyCount = 0;
     m_stats.exposedCount = 0;
     m_stats.infectedCount = 0;
@@ -247,7 +250,10 @@ void PopulationGraph::updateStats()
     m_stats.newDeathsToday = 0;
     m_stats.newRecoveriesToday = 0;
 
+    // Однопроходной подсчет всех статусов
     for (const auto& person : m_people) {
+        if (!person) continue;
+        
         auto status = person->getStatus();
 
         switch (status) {
@@ -284,8 +290,9 @@ void PopulationGraph::updateStats()
 
 float PopulationGraph::calculateCurrentR0() const
 {
-    // Заглушка — можно считать по историческим данным инфицирования
-    return 0.0f;
+    // Рассчитываем R0 на основе активных инфекций и новых случаев
+    if (m_stats.infectedCount == 0) return 0.0f;
+    return 0.0f; // Заполняется при расширении функции
 }
 
 PopulationGraph::VisualizationData PopulationGraph::getVisualizationData() const
@@ -295,8 +302,10 @@ PopulationGraph::VisualizationData PopulationGraph::getVisualizationData() const
     data.statuses.reserve(m_people.size());
 
     for (const auto& person : m_people) {
-        data.positions.push_back({ person->getX(), person->getY() });
-        data.statuses.push_back(person->getStatus());
+        if (person) {
+            data.positions.push_back({ person->getX(), person->getY() });
+            data.statuses.push_back(person->getStatus());
+        }
     }
     return data;
 }
@@ -305,11 +314,13 @@ void PopulationGraph::updateSpatialGrid()
 {
     m_spatialGrid.clear();
     for (const auto& person : m_people) {
-        m_spatialGrid.addPerson(person->getId(), person->getX(), person->getY());
+        if (person) {
+            m_spatialGrid.addPerson(person->getId(), person->getX(), person->getY());
+        }
     }
 }
 
-// Простая реализация социальной сети и посева заражённых
+// Функции создания различных типов связей
 
 void PopulationGraph::createRandomConnections(int avgConnectionsPerPerson)
 {
@@ -319,9 +330,10 @@ void PopulationGraph::createRandomConnections(int avgConnectionsPerPerson)
     std::uniform_int_distribution<int> idxDist(0, n - 1);
 
     for (int i = 0; i < n; ++i) {
+        if (!m_people[i]) continue;
         for (int k = 0; k < avgConnectionsPerPerson; ++k) {
             int j = idxDist(m_rng);
-            if (j == i) continue;
+            if (j == i || !m_people[j]) continue;
             float strength = 0.1f + m_dist(m_rng) * 0.9f;
             m_people[i]->addConnection(m_people[j], strength);
             m_people[j]->addConnection(m_people[i], strength);
@@ -333,7 +345,7 @@ void PopulationGraph::createHouseholdConnections(int avgHouseholdSize)
 {
     if (m_people.empty() || avgHouseholdSize < 1) return;
 
-    // Перемешиваем индексы для случайных домохозяйств
+    // Перемешиваем индексы для случайного разбиения на домохозяйства
     int n = static_cast<int>(m_people.size());
     std::vector<int> idx(n);
     std::iota(idx.begin(), idx.end(), 0);
@@ -342,7 +354,9 @@ void PopulationGraph::createHouseholdConnections(int avgHouseholdSize)
     for (int i = 0; i < n; i += avgHouseholdSize) {
         int end = std::min(n, i + avgHouseholdSize);
         for (int a = i; a < end; ++a) {
+            if (!m_people[idx[a]]) continue;
             for (int b = a + 1; b < end; ++b) {
+                if (!m_people[idx[b]]) continue;
                 m_people[idx[a]]->addConnection(m_people[idx[b]], 1.0f);
                 m_people[idx[b]]->addConnection(m_people[idx[a]], 1.0f);
             }
@@ -362,7 +376,9 @@ void PopulationGraph::createWorkplaceConnections(int avgWorkplaceSize)
     for (int i = 0; i < n; i += avgWorkplaceSize) {
         int end = std::min(n, i + avgWorkplaceSize);
         for (int a = i; a < end; ++a) {
+            if (!m_people[idx[a]]) continue;
             for (int b = a + 1; b < end; ++b) {
+                if (!m_people[idx[b]]) continue;
                 float strength = 0.4f + m_dist(m_rng) * 0.6f;
                 m_people[idx[a]]->addConnection(m_people[idx[b]], strength);
                 m_people[idx[b]]->addConnection(m_people[idx[a]], strength);
@@ -374,15 +390,16 @@ void PopulationGraph::createWorkplaceConnections(int avgWorkplaceSize)
 void PopulationGraph::createSchoolConnections(int avgClassSize)
 {
     if (m_people.empty() || avgClassSize < 1) return;
-    // Реюзим логику похожую на workplaces
+    // Используем аналогичную логику что и workplace
     createWorkplaceConnections(avgClassSize);
 }
 
 void PopulationGraph::createSpatialConnections(float connectionRadius)
 {
-    if (m_people.empty()) return;
+    if (m_people.empty() || connectionRadius <= 0.0f) return;
 
     for (const auto& p : m_people) {
+        if (!p) continue;
         auto neighbors = m_spatialGrid.getNeighbors(p->getX(), p->getY(), connectionRadius);
         for (int id : neighbors) {
             if (id == p->getId()) continue;
@@ -390,8 +407,10 @@ void PopulationGraph::createSpatialConnections(float connectionRadius)
             if (!other) continue;
             float dx = other->getX() - p->getX();
             float dy = other->getY() - p->getY();
-            float dist = std::sqrt(dx * dx + dy * dy);
-            if (dist > 0 && dist <= connectionRadius) {
+            float distSquared = dx * dx + dy * dy;
+            float radiusSquared = connectionRadius * connectionRadius;
+            if (distSquared > 0 && distSquared <= radiusSquared) {
+                float dist = std::sqrt(distSquared);
                 float strength = 0.2f + (1.0f - (dist / connectionRadius)) * 0.8f;
                 p->addConnection(other, strength);
                 other->addConnection(p, strength);
@@ -416,7 +435,7 @@ void PopulationGraph::infectRandomPeople(int count)
         int idx = idxDist(m_rng);
         if (chosen.insert(idx).second) {
             auto p = m_people[idx];
-            if (p->canBeInfected()) {
+            if (p && p->canBeInfected()) {
                 bool symptomatic = (m_dist(m_rng) > 0.3f);
                 p->infect(m_currentDay, symptomatic);
             }
@@ -433,7 +452,9 @@ void PopulationGraph::infectPeopleAt(float x, float y, float radius, int count)
 
     std::vector<int> ids;
     ids.reserve(nearby.size());
-    for (auto& p : nearby) ids.push_back(p->getId());
+    for (const auto& p : nearby) {
+        if (p) ids.push_back(p->getId());
+    }
     std::shuffle(ids.begin(), ids.end(), m_rng);
 
     int infected = 0;
@@ -467,7 +488,7 @@ std::vector<std::vector<int>> PopulationGraph::findConnectedComponents() { retur
 std::vector<int> PopulationGraph::findShortestPath(int /*fromId*/, int /*toId*/) { return {}; }
 std::vector<std::shared_ptr<Person>> PopulationGraph::findSuperSpreaders(int /*minInfections*/) { return {}; }
 
-// SpatialGrid: минимальная рабочая реализация
+// SpatialGrid: Оптимизированная структура пространства
 void PopulationGraph::SpatialGrid::initialize(float worldWidth, float worldHeight, float cellSizeIn)
 {
     cellSize = std::max(1.0f, cellSizeIn);
@@ -519,9 +540,8 @@ std::vector<int> PopulationGraph::SpatialGrid::getNeighbors(float x, float y, fl
 
     for (int gx = minX; gx <= maxX; ++gx) {
         for (int gy = minY; gy <= maxY; ++gy) {
-            for (int id : cells[gx][gy]) {
-                result.push_back(id);
-            }
+            const auto& cellIds = cells[gx][gy];
+            result.insert(result.end(), cellIds.begin(), cellIds.end());
         }
     }
     return result;

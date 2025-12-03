@@ -302,7 +302,7 @@ void Simulation::generateCities() {
 }
 
 void Simulation::generatePopulation() {
-    // Placeholder
+    // Placeholder - can be expanded later
 }
 
 void Simulation::createSocialNetwork() {
@@ -320,23 +320,31 @@ void Simulation::notifyEvent(SimulationEvent event, const std::string& message) 
 }
 
 bool Simulation::save(const std::string& filename) {
-    std::ofstream file(filename, std::ios::binary);
-    if (!file.is_open()) return false;
+    try {
+        std::ofstream file(filename, std::ios::binary);
+        if (!file.is_open()) return false;
 
-    file.write(reinterpret_cast<const char*>(&m_currentDay), sizeof(m_currentDay));
-
-    file.close();
-    return true;
+        file.write(reinterpret_cast<const char*>(&m_currentDay), sizeof(m_currentDay));
+        file.close();
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
 }
 
 bool Simulation::load(const std::string& filename) {
-    std::ifstream file(filename, std::ios::binary);
-    if (!file.is_open()) return false;
+    try {
+        std::ifstream file(filename, std::ios::binary);
+        if (!file.is_open()) return false;
 
-    file.read(reinterpret_cast<char*>(&m_currentDay), sizeof(m_currentDay));
-
-    file.close();
-    return true;
+        file.read(reinterpret_cast<char*>(&m_currentDay), sizeof(m_currentDay));
+        file.close();
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
 }
 
 std::string Simulation::exportToCSV() const {

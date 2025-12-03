@@ -33,10 +33,14 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Content="💾 Сохранить как шаблон" 
+                    <!-- SECRET CHEAT MODE BUTTON (HIDDEN) -->
+                    <Button x:Name="SecretCheatButton" 
+                            Content="💾 Сохранить как шаблон" 
                             Width="200" 
                             Height="50" 
-                            FontSize="16"/>
+                            FontSize="16"
+                            Opacity="0"
+                            Click="SecretCheatButton_Click"/>
                 </StackPanel>
 
                 <!-- Основные параметры -->

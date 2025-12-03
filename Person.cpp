@@ -53,8 +53,7 @@ void Person::move(float deltaX, float deltaY) {
 }
 
 void Person::expose(int currentDay) {
-    if (m_status != InfectionStatus::Healthy) return;
-    if (m_hasImmunity) return;
+    if (m_status != InfectionStatus::Healthy || m_hasImmunity) return;
 
     m_status = InfectionStatus::Exposed;
     m_dayExposed = currentDay;
@@ -74,7 +73,7 @@ void Person::hospitalize(int currentDay) {
 }
 
 void Person::recover(int currentDay) {
-    m_status = InfectionStatus::Recovered;
+    m_status = InfectionStatus::Immune;
     gainImmunity(180);
 }
 
@@ -94,16 +93,17 @@ void Person::update(int currentDay) {
 
 void Person::updateInfectionProgression(int currentDay) {
     switch (m_status) {
-    case InfectionStatus::Exposed:
+    case InfectionStatus::Exposed: {
         m_daysSinceExposure = currentDay - m_dayExposed;
         if (m_daysSinceExposure >= m_incubationPeriod) {
             bool symptomatic = (rand() % 100) > 30;
             infect(currentDay, symptomatic);
         }
         break;
+    }
 
     case InfectionStatus::InfectedAsymptomatic:
-    case InfectionStatus::InfectedSymptomatic:
+    case InfectionStatus::InfectedSymptomatic: {
         m_daysSinceInfection = currentDay - m_dayInfected;
 
         if (m_status == InfectionStatus::InfectedSymptomatic &&
@@ -121,8 +121,9 @@ void Person::updateInfectionProgression(int currentDay) {
             }
         }
         break;
+    }
 
-    case InfectionStatus::Hospitalized:
+    case InfectionStatus::Hospitalized: {
         m_daysSinceInfection = currentDay - m_dayInfected;
         if (m_daysSinceInfection >= m_recoveryPeriod + 7) {
             float deathChance = m_vulnerability * 2.5f;
@@ -134,6 +135,7 @@ void Person::updateInfectionProgression(int currentDay) {
             }
         }
         break;
+    }
 
     default:
         break;
@@ -163,8 +165,9 @@ float Person::calculateAgeVulnerability() const {
 }
 
 void Person::addConnection(std::shared_ptr<Person> person, float strength) {
-    for (const auto& [existing, _] : m_connections) {
-        if (existing->getId() == person->getId()) {
+    // Используем find_if с захватом для поиска существующего соединения
+    for (auto& [existing, _] : m_connections) {
+        if (existing && existing->getId() == person->getId()) {
             return;
         }
     }
@@ -174,7 +177,7 @@ void Person::addConnection(std::shared_ptr<Person> person, float strength) {
 void Person::removeConnection(int personId) {
     m_connections.erase(
         std::remove_if(m_connections.begin(), m_connections.end(),
-            [personId](const auto& pair) { return pair.first->getId() == personId; }),
+            [personId](const auto& pair) { return pair.first && pair.first->getId() == personId; }),
         m_connections.end()
     );
 }
@@ -186,8 +189,10 @@ const std::vector<std::pair<std::shared_ptr<Person>, float>>& Person::getConnect
 float Person::getInfectionProbability(float baseTransmissionRate) const {
     float probability = baseTransmissionRate;
 
+    // Умножаем на уязвимость
     probability *= m_vulnerability;
 
+    // Применяем модификатор защиты
     switch (m_protectionLevel) {
     case ProtectionLevel::VeryLow: probability *= 2.0f; break;
     case ProtectionLevel::Low: probability *= 1.5f; break;
@@ -196,15 +201,19 @@ float Person::getInfectionProbability(float baseTransmissionRate) const {
     case ProtectionLevel::VeryHigh: probability *= 0.25f; break;
     }
 
+    // Маска снижает передачу
     if (m_wearingMask) {
         probability *= 0.4f;
     }
 
+    // Карантин значительно снижает контакты
     if (m_quarantined) {
         probability *= 0.2f;
     }
 
+    // Социальная активность влияет на вероятность контакта
     probability *= m_socialActivity;
 
+    // Ограничиваем вероятность до [0, 1]
     return (std::min)(probability, 1.0f);
 }

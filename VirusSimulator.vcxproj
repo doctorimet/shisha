@@ -210,6 +210,7 @@
     <ProjectCapability Include="Msix" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="OPTIMIZATION_SUMMARY.md" />
     <None Include="packages.config" />
   </ItemGroup>
   <!--

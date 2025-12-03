@@ -138,9 +138,19 @@ namespace winrt::VirusSimulator::implementation
     void MainWindow::EditEventsButton_Click(IInspectable const&, RoutedEventArgs const&)
     {
         if (!m_simulation) return;
-        auto eventsEditor = make<EventsEditor>();
-        eventsEditor.as<EventsEditor>()->SetEventProbabilities(m_simulation->getEventProbabilities());
-        eventsEditor.as<Window>().Activate();
+        
+        try {
+            winrt::VirusSimulator::EventsEditor eventsEditor{};
+            eventsEditor.Activate();
+        }
+        catch (const winrt::hresult_error& e) {
+            OutputDebugStringW(L"EditEventsButton_Click error: ");
+            OutputDebugStringW(e.message().c_str());
+            OutputDebugStringW(L"\n");
+        }
+        catch (...) {
+            OutputDebugStringW(L"EditEventsButton_Click failed\n");
+        }
     }
 
     void MainWindow::StartSimulationLoop()
@@ -448,14 +458,47 @@ namespace winrt::VirusSimulator::implementation
     void MainWindow::NewSimulation_Click(IInspectable const&, RoutedEventArgs const&)
     {
         try {
-            auto worldCreator = make<WorldCreator>();
-            worldCreator.as<Window>().Activate();
+            winrt::VirusSimulator::WorldCreator worldCreator{};
+            worldCreator.Activate();
 
+            // Use dispatcher queue to schedule close on current window
+            // This prevents race conditions
             auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
-            if (root && root.DispatcherQueue()) root.DispatcherQueue().TryEnqueue([self = this]() { try { self->Close(); } catch(...){} });
-            else try { this->Close(); } catch(...){}
+            if (root && root.DispatcherQueue()) {
+                root.DispatcherQueue().TryEnqueue([this]() {
+                    try {
+                        // Clear simulation to prevent dangling references
+                        m_simulation.reset();
+                        m_timer.Stop();
+
+                        // Close the window safely
+                        this->Close();
+                    }
+                    catch (const winrt::hresult_error& e) {
+                        OutputDebugStringW(L"Error closing MainWindow: ");
+                        OutputDebugStringW(e.message().c_str());
+                        OutputDebugStringW(L"\n");
+                    }
+                    catch (...) {
+                        OutputDebugStringW(L"Unknown error closing MainWindow\n");
+                    }
+                });
+            }
+            else {
+                // Fallback: try direct close
+                m_simulation.reset();
+                m_timer.Stop();
+                try { this->Close(); } catch(...) {}
+            }
         }
-        catch (...) { OutputDebugStringW(L"NewSimulation_Click failed\n"); }
+        catch (const winrt::hresult_error& e) {
+            OutputDebugStringW(L"NewSimulation_Click error: ");
+            OutputDebugStringW(e.message().c_str());
+            OutputDebugStringW(L"\n");
+        }
+        catch (...) {
+            OutputDebugStringW(L"NewSimulation_Click failed\n");
+        }
     }
 
     void MainWindow::ExportData_Click(IInspectable const&, RoutedEventArgs const&)
@@ -476,13 +519,46 @@ namespace winrt::VirusSimulator::implementation
     void MainWindow::ExitToMainMenu_Click(IInspectable const&, RoutedEventArgs const&)
     {
         try {
-            auto mainMenu = make<MainMenu>();
-            mainMenu.as<Window>().Activate();
+            winrt::VirusSimulator::MainMenu mainMenu{};
+            mainMenu.Activate();
+
+            // Use dispatcher queue to schedule close on current window
             auto root = this->Content().try_as<winrt::Microsoft::UI::Xaml::FrameworkElement>();
-            if (root && root.DispatcherQueue()) root.DispatcherQueue().TryEnqueue([self = this]() { try { self->Close(); } catch(...){} });
-            else try { this->Close(); } catch(...){}
+            if (root && root.DispatcherQueue()) {
+                root.DispatcherQueue().TryEnqueue([this]() {
+                    try {
+                        // Clear simulation to prevent dangling references
+                        m_simulation.reset();
+                        m_timer.Stop();
+
+                        // Close the window safely
+                        this->Close();
+                    }
+                    catch (const winrt::hresult_error& e) {
+                        OutputDebugStringW(L"Error closing MainWindow: ");
+                        OutputDebugStringW(e.message().c_str());
+                        OutputDebugStringW(L"\n");
+                    }
+                    catch (...) {
+                        OutputDebugStringW(L"Unknown error closing MainWindow\n");
+                    }
+                });
+            }
+            else {
+                // Fallback: try direct close
+                m_simulation.reset();
+                m_timer.Stop();
+                try { this->Close(); } catch(...) {}
+            }
         }
-        catch (...) { OutputDebugStringW(L"ExitToMainMenu_Click failed\n"); }
+        catch (const winrt::hresult_error& e) {
+            OutputDebugStringW(L"ExitToMainMenu_Click error: ");
+            OutputDebugStringW(e.message().c_str());
+            OutputDebugStringW(L"\n");
+        }
+        catch (...) {
+            OutputDebugStringW(L"ExitToMainMenu_Click failed\n");
+        }
     }
 
     void MainWindow::SettingsButton_Click(IInspectable const&, RoutedEventArgs const&)

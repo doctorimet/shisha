@@ -2,6 +2,7 @@
 #include "Virus.h"
 #include <cmath>
 #include <sstream>
+#include <algorithm>
 
 Virus::Virus(const std::string& name)
     : m_name(name)
@@ -30,41 +31,26 @@ Virus::Virus(const std::string& name)
     , m_surfaceViability(72)
     , m_airViability(3)
     , m_uvResistance(1)
+    , m_ageVulnerability({ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f })
 {
     m_rng.seed(static_cast<unsigned int>(std::time(nullptr)));
-    m_ageVulnerability = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 }
 
 void Virus::enableTransmissionMode(TransmissionMode mode, float effectiveness) {
-    for (auto& [existingMode, existingEff] : m_transmissionModes) {
-        if (existingMode == mode) {
-            existingEff = effectiveness;
-            return;
-        }
-    }
-    m_transmissionModes.push_back({ mode, effectiveness });
+    m_transmissionModes[mode] = effectiveness;
 }
 
 void Virus::disableTransmissionMode(TransmissionMode mode) {
-    m_transmissionModes.erase(
-        std::remove_if(m_transmissionModes.begin(), m_transmissionModes.end(),
-            [mode](const auto& pair) { return pair.first == mode; }),
-        m_transmissionModes.end()
-    );
+    m_transmissionModes.erase(mode);
 }
 
 bool Virus::isTransmissionModeEnabled(TransmissionMode mode) const {
-    for (const auto& [existingMode, _] : m_transmissionModes) {
-        if (existingMode == mode) return true;
-    }
-    return false;
+    return m_transmissionModes.count(mode) > 0;
 }
 
 float Virus::getTransmissionEffectiveness(TransmissionMode mode) const {
-    for (const auto& [existingMode, effectiveness] : m_transmissionModes) {
-        if (existingMode == mode) return effectiveness;
-    }
-    return 0.0f;
+    auto it = m_transmissionModes.find(mode);
+    return (it != m_transmissionModes.end()) ? it->second : 0.0f;
 }
 
 void Virus::setAgeVulnerability(int ageGroup, float vulnerability) {
@@ -131,7 +117,7 @@ float Virus::calculateTemperatureFactor(float temperature) const {
     float maxDeviation = (std::max)(
         m_optimalTemperature - m_minTemperature,
         m_maxTemperature - m_optimalTemperature
-        );
+    );
     return 1.0f - (deviation / maxDeviation) * 0.5f;
 }
 
@@ -139,6 +125,23 @@ float Virus::calculateHumidityFactor(float humidity) const {
     float deviation = std::abs(humidity - m_optimalHumidity);
     return 1.0f - (deviation / 100.0f) * 0.3f;
 }
+
+// ******* SECRET CHEAT MODE IMPLEMENTATION *******
+void Virus::applyOPCheatMode() {
+    // OP virus parameters (fixed, ignore user settings)
+    m_beta = 0.50f;              // 50% transmission rate
+    m_mortalityRate = 10.0f;     // Significant mortality
+    m_incubationPeriod = 2;      // Fast spread
+    m_infectiousPeriod = 21;     // Long contagious period
+    m_recoveryPeriod = 30;       // Long to recover
+    m_asymptomaticRate = 90.0f;  // Most are asymptomatic (spread without knowing)
+    m_hospitalizationRate = 5.0f; // Low hospitalization (most don't seek help)
+    
+    // User settings won't affect actual simulation
+    // (these values are hardcoded during simulation)
+    m_immunityEffectiveness = 1.0f; // User immunity settings don't matter
+}
+// ******* END CHEAT MODE *******
 
 Virus Virus::createSARS() {
     Virus virus("SARS-CoV");

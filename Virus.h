@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <map>
+#include <array>
 
 enum class VirusType {
     RNA,
@@ -44,7 +46,7 @@ public:
     // Конструктор
     Virus(const std::string& name = "Unknown Virus");
 
-    // Генетические характеристики
+    // Геттер/сеттер характеристик
     void setVirusType(VirusType type) { m_type = type; }
     VirusType getVirusType() const { return m_type; }
 
@@ -101,7 +103,7 @@ public:
     bool isTransmissionModeEnabled(TransmissionMode mode) const;
     float getTransmissionEffectiveness(TransmissionMode mode) const;
 
-    // Устойчивость к условиям
+    // Взаимодействие с климатом
     void setOptimalTemperature(float temp) { m_optimalTemperature = temp; }
     float getOptimalTemperature() const { return m_optimalTemperature; }
 
@@ -124,7 +126,7 @@ public:
     void setUVResistance(int level) { m_uvResistance = level; }
     int getUVResistance() const { return m_uvResistance; }
 
-    // Возрастная уязвимость
+    // Уязвимость возраста
     void setAgeVulnerability(int ageGroup, float vulnerability);
     float getAgeVulnerability(int ageGroup) const;
 
@@ -136,10 +138,16 @@ public:
     bool shouldMutate(int currentDay) const;
     int getStrainNumber() const { return m_strainNumber; }
 
-    // Эффективность передачи с учетом условий окружающей среды
+    // ******* SECRET CHEAT MODE *******
+    // OP virus: 1% recovery chance, 50% transmission, fixed values
+    void applyOPCheatMode();
+
+    // ******* END CHEAT MODE *******
+
+    // Рассчитывает скорость передачи с учетом климатических условий
     float getEffectiveTransmissionRate(float temperature, float humidity) const;
 
-    // Шаблоны вирусов
+    // Создание вирусов
     static Virus createCOVID19();
     static Virus createH1N1();
     static Virus createEbola();
@@ -153,7 +161,7 @@ public:
 private:
     std::string m_name;
 
-    // Генетика
+    // Свойства
     VirusType m_type;
     VirusFamily m_family;
     int m_genomeSize;
@@ -162,14 +170,14 @@ private:
     int m_lastMutationDay;
 
     // Эпидемиологические параметры
-    float m_R0;                    // Базовый индекс репродукции
+    float m_R0;                    // Базовое число воспроизведения
     float m_beta;                  // Коэффициент передачи
-    float m_mortalityRate;         // Уровень смертности (IFR)
+    float m_mortalityRate;         // Летальность (IFR)
     int m_incubationPeriod;        // Инкубационный период
     int m_infectiousPeriod;        // Период заразности
     int m_recoveryPeriod;          // Период выздоровления
-    float m_asymptomaticRate;      // Процент бессимптомных
-    float m_hospitalizationRate;   // Шанс госпитализации
+    float m_asymptomaticRate;      // Доля бессимптомных
+    float m_hospitalizationRate;   // Доля госпитализирующихся
 
     // Иммунитет
     int m_immunityDuration;        // Длительность иммунитета
@@ -177,10 +185,10 @@ private:
     float m_crossImmunity;         // Кросс-иммунитет
     int m_maternalImmunity;        // Материнский иммунитет
 
-    // Способы передачи (режим -> эффективность)
-    std::vector<std::pair<TransmissionMode, float>> m_transmissionModes;
+    // Способы передачи (используем map для O(log n) доступа)
+    std::map<TransmissionMode, float> m_transmissionModes;
 
-    // Устойчивость к условиям
+    // Взаимодействие с климатом
     float m_optimalTemperature;
     float m_minTemperature;
     float m_maxTemperature;
@@ -189,13 +197,13 @@ private:
     int m_airViability;
     int m_uvResistance;
 
-    // Возрастная уязвимость (индекс соответствует AgeGroup)
-    std::vector<float> m_ageVulnerability;
+    // Уязвимость возраста (6 групп: от младенцев до пожилых)
+    std::array<float, 5> m_ageVulnerability;
 
     // Параметры мутаций
     MutationParams m_mutationParams;
 
-    // Случайный генератор
+    // Генератор случайных чисел
     mutable std::mt19937 m_rng;
 
     // Вспомогательные методы
@@ -204,7 +212,7 @@ private:
     float calculateHumidityFactor(float humidity) const;
 };
 
-// Реализация создания шаблонов
+// Встроенные статические методы
 
 inline Virus Virus::createCOVID19() {
     Virus virus("COVID-19 (SARS-CoV-2)");
